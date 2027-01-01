@@ -1,110 +1,95 @@
 # GDAuto Bruteforce
 
-Finds a route through a level by brute force and saves it as a macro for a replay bot.
+GDAuto searches for a route, checks it by replaying the level from the start, and saves the macro. Bot runs leave your Geometry Dash stats and completions unchanged.
 
-This is a bot, a cheat-class tool: it plays the level, not you. Its runs do not change your stats, attempts, jumps,
-quests, achievements or level completions.
+## Start a search
 
-## How to use
+A short guide opens the first time you reach the main menu. The **i** button in the GD AUTO menu opens it again.
 
-1. Open a level's page (download it first if needed). Your own levels have the button too.
-2. Press the green chip button and choose **Start**.
-3. The level plays the furthest route found so far, slowing down where the search has not got further yet.
-4. A route that reaches the end is replayed in the game from a real restart to check it. Then choose **Save**,
-   **Watch** or **Delete**.
+1. Open a downloaded level or one of your own levels.
+2. Select **AUTO**, then **Start**. **Stop** or Escape ends the search.
+3. When a route finishes, **Watch** replays it and **Export** writes a separate replay file. Verified routes go into **Macro Library** automatically. If that save fails, use **Export** before leaving.
 
-Press **Stop** or Escape to end a run.
+## Macro Library
 
-## How it searches
+Open **GD AUTO** on the main menu or **AUTO** on a level, then choose **Library**.
 
-Worker threads on all CPU cores but one (fewer when memory is short) play the level in the mod's own copy of the game's
-physics and triggers. They retry from the deepest safe point, narrow to single-step timing where an input has to be
-frame-perfect, and back up when stuck. Every finished route is replayed in the real game before it is offered. If the
-copy plays a level differently from the game, the run stops and says where, instead of offering a route that fails.
+**Saved** works offline and holds a separate entry for each successful run. Search by name or level ID. Type over a macro's name to rename it. Favourites save immediately.
 
-## Macros
+Open an entry and choose **Watch** to play it in its level. The level is downloaded if needed. Editor levels and `.mhr` files have no level ID: open **Library** from the level itself. Imported and downloaded macros that do not finish are tried again one frame later and one frame earlier.
 
-- **.gdr2** (GDReplayFormat 2): classic, two-player and platformer levels. Mega Hack v9 plays these.
-- **.mhr** (Mega Hack v8): classic and two-player levels, not platformer. Mega Hack v9 cannot load it.
+The import button accepts two kinds of files, up to 8 MiB and 50,000 inputs, recorded at a whole number of FPS from 1 to 6000:
 
-The save dialog opens in the game's `replays` folder when it exists. If a saved macro replays a frame early or late,
-adjust **Frame Offset** in the mod's settings.
+- **GDR 2** (`.gdr2` or `.gdr`) without extensions or recorded deaths. Older GDR versions and JSON files do not import.
+- **Mega Hack v8** (`.mhr`) with absolute timing and jump inputs only, without corrections.
 
-**Input Timing FPS** takes any whole number from 1 to 6000 (default 240). The search, the route check, Watch and the
-saved macro all use that rate, and a replay bot needs physics and input timing at the same rate. Above 240 the physics
-run in finer steps and use more CPU. The display does not need to reach that frame rate.
+Imported macros are marked as not verified. **Export** saves a file where you choose: **.gdr2** for every level type, **.mhr** for classic and two-player routes. Exported files survive deletion of the library entry.
 
-## Clicks and CPS cap
+## Community
 
-Clicks a found route does not need are removed before it is checked (a tap that changes nothing, or a release and press
-that holding would replace). **Fewest Clicks** in the mod's settings turns this off.
+Browse and download macros in the **Community** tab of **Macro Library**. Browsing needs no account. The submitter and original file author can be different people.
 
-To cap the clicks per second for a level, open the level's options (the gear on its page, next to **Low Detail Mode**)
-and turn on **GDAuto CPS Cap**. It asks for the cap (default 9) and is saved for that level. The route then never has
-more clicks than that in any one second (both players together; platformer walking does not count). Clicks are also
-spaced: presses in a burst are never closer than half the cap's interval (83 ms at 6 CPS), and no tap or gap between
-taps is shorter than 40 ms (less at high caps).
+To share your own macro or one you have permission to share, log in to your Geometry Dash account, open a **Saved** entry and select **Share**. Confirm permission and choose **Share**. GDAuto then opens the level and plays the macro. If it finishes and the checks below pass, the macro is public right away. If the file has no level ID, as with `.mhr`, enter it yourself.
 
-## IL Mode
+Sharing proves which Geometry Dash account you own through the **Argon** mod, which never sends your password to the library. To check your account, Argon may post a comment on a level and delete it again, or replace the custom field of your profile with a code and leave it there.
 
-For levels built around frame-perfect inputs, open the level's options and turn on **GDAuto IL Mode**. The level is
-then searched at 6000 FPS whatever **Input Timing FPS** says, trying every single step before a death. It is much
-slower, and replaying the macro needs 6000 FPS physics.
+Each account can share 20 macros a day. The library also has a daily limit that everyone shares.
 
-## What it changes in normal play
+Before and after the replay, GDAuto checks the game it runs in. A debugger, injected code, changes to GDAuto itself or an unknown unsigned program file stop the upload, and the message says what was found. When it can, GDAuto also replays the macro in its own engine, and a macro that does not finish there is not shared. If anything other than a Geode mod changed the game's code, the macro has to pass this second replay. A macro for a classic level that finishes without any inputs can't be shared either. These checks can miss things. Turn off hacks such as a hitbox multiplier before you share: GDAuto can't always tell that a macro only works with them. The checks run on your computer, and nothing about your programs is sent.
 
-With **Macro Replay Compatibility** on (the default), three things in normal attempts match the search, so that saved
-macros replay the same:
+From the first time you try to share, the library stores your account ID and username, the macros you share with the author credit from the file, how many you share each day, and when. Everyone can see your username on your macros, but not your account ID.
 
-- objects with a custom hitbox offset get it from the object's own position, rotation and scale;
-- the random variance of advanced follow and area triggers starts from the same seed on every attempt;
-- random enter effect directions start from the same random state on every attempt.
+You can't delete a shared macro yourself. To have one removed, open an issue on the [issue tracker](https://github.com/powplusplus/GDAuto-releases/issues) with its name and level ID.
 
-Turn the setting off to leave normal play untouched by the mod. During a search these always apply.
+## Batch
 
-## Error codes
+On each level, open **AUTO**, then **Batch**, and press **+**. The play button starts the queue. It holds up to 50 levels until you close the game.
 
-A run that stops, or a save that fails, shows a code. The Geode log (Geode settings, open the logs folder) has the
-details.
+Select a level's time limit to edit it. The initial limit is 10 minutes. Your choice becomes the default for new entries. **Skip failures** continues after search errors or timeouts. A library save failure stops the batch so you can use **Export**. **Stop** keeps unstarted levels queued. The bin empties the queue. Saved macros stay in the library.
 
-| Code | What happened | What to do |
+## Search and replay settings
+
+- GDAuto takes the first route that completes its replay in Geometry Dash. It can click more than needed. Set a CPS cap for calmer inputs.
+- **Input Timing FPS** sets the search and replay rate. Use the same rate in your replay bot. **Frame Offset** adjusts saved inputs if playback runs early or late.
+- **GDAuto CPS Cap** in the level's options limits jump presses in any rolling second across both players. It defaults to 9 when enabled. Walking inputs are excluded.
+- **IL Mode** (Impossible Level Mode) searches at 6000 FPS. It checks individual physics steps. Searches take longer and replay needs 6000 FPS physics.
+- **Macro Replay Compatibility** is on by default. It makes random area, enter and some follow effects, random teleports and camera shake the same in every normal attempt, and works out custom hitbox offsets like the search does. Turn it off for standard game behaviour in those attempts. Random triggers are not covered: their seed is saved in `.gdr2` files, and your replay bot has to use it.
+- **Cosmetics** changes the search HUD's theme, opacity, layout and optional badge. Changes apply to the next search.
+
+## Other mods
+
+- Turn off TPS bypass, physics bypass, frame steppers, auto kill and replay bots before a search. They change or stop the bot's runs.
+- Searching, watching and sharing do not work while **zBot** is enabled, or with **Physics Bypass** on in Click Between Frames.
+- Mods with their own stats, such as Death Tracker, BetterInfo, Playtime Tracker and AttemptPlayback, can record bot runs as yours.
+- Disconnect from Globed first. Other players can see the bot play as you.
+
+## Troubleshooting
+
+Use Windows 64-bit, Geometry Dash 2.2091 and Geode 6.1.0 or newer. The Geode log records the error code and details. Include the level ID and log when reporting a repeat failure.
+
+| Code | Problem | Recovery |
 |---|---|---|
-| GDA-101 | The level didn't start within a minute. | Retry. Close other heavy programs. |
-| GDA-102 | The mod couldn't make its hidden copy of the level. | Retry; restart the game if it keeps happening. |
-| GDA-103 | Two-player or platformer level on a game build the mod can't read those from. | Use Geometry Dash 2.2081. |
-| GDA-104 | The game stopped playing the level. | Turn off mods that pause or freeze levels, then retry. |
-| GDA-105 | An error while the run was going, often out of memory. | Close other programs and retry. If it keeps happening, report it with the log. |
-| GDA-201 | Windows wouldn't start the search threads. | Restart the game. |
-| GDA-202 | The mod couldn't copy everything in this level. | Retry. If it keeps happening, report it with the level ID. |
-| GDA-203 | The level has random enter effects, and another mod owns the random numbers they need. | Turn off mods that change randomness, then retry. |
-| GDA-204 | Not enough free memory (RAM and page file) for the search. | Close other programs, or let Windows grow its page file. |
-| GDA-205 | The search reached a game function it has no copy of. | Report it with the level ID. |
-| GDA-206 | Another error inside the search. | Report it with the level ID and the log. |
-| GDA-301 | The game dies at a point where the search survives. | Turn off physics mods (speedhack, TPS or FPS changers). Otherwise report it with the level ID and the step. |
-| GDA-302 | Six found routes played differently in the game. | As GDA-301. |
-| GDA-303 | Found routes don't replay the same from the level start. | As GDA-301. |
-| GDA-401 | The Windows save dialog failed. | Retry. The route is also kept in the mod's `found` folder. |
-| GDA-402 | The macro file couldn't be written. | Save to another folder. The route is also kept in the mod's `found` folder. |
-
-## Requirements
-
-- Windows (64-bit), Geometry Dash 2.2081, Geode.
-- Any CPU that runs the game. The search uses all cores but one, and fewer when free memory is short: each search
-  thread needs about 300 MB to 600 MB on detailed levels.
-- Works with Mega Hack and other bots for playing the saved macro. Mods that change physics while the search runs
-  (speedhack, TPS or FPS changers) make found routes fail in the game: turn them off first. Noclip and similar mods
-  are fine: the search sees deaths before they hide them.
-
-## Tips
-
-- Turn off **Show Live View** for the fastest search.
-- Mods that change physics (speedhacks, TPS changes) can make a route replay differently. Turn them off first.
+| GDA-101 | Level startup timed out | Close other heavy programs and retry. |
+| GDA-102 | Search copy could not load | Retry, then restart the game if needed. |
+| GDA-103 | Unsupported two-player or platformer state | Check the game version. |
+| GDA-104 | Game stalled or level state could not be restored | Retry. For stalls, turn off frame steppers, physics bypass and mods that pause the level. |
+| GDA-105 | Search interrupted | Check the error details. If memory ran out, close other programs and retry. |
+| GDA-106 | Another mod changes the game's physics steps | Disable the mod or setting the message names. |
+| GDA-201 | Search workers could not start | Restart the game. |
+| GDA-202 | Level copy is incomplete | Retry and report repeat failures. |
+| GDA-203 | Another mod controls level randomness | Older versions only. Now a warning in the log: if routes keep failing their replay, disable conflicting mods. |
+| GDA-204 | Insufficient memory | Close other programs or increase the Windows page file. |
+| GDA-205 | The native search reached a game function it cannot simulate yet | Older versions only. Now the search goes around it and names the function in the log: report it with the level ID. |
+| GDA-206 | Every search worker kept failing | Report the level ID and log. |
+| GDA-301, GDA-302, GDA-303 | Route differs on replay | Older versions only. Now the search looks for another way. If it keeps happening, disable physics-changing mods. |
+| GDA-401 | Save dialog failed | Choose **Export** again. |
+| GDA-402 | File could not be written | Choose **Export** and pick another folder. |
 
 ## Install
 
-Requires Windows, Geometry Dash 2.2081 and Geode 5.10.1 or newer for that version.
+Requires 64-bit Windows, Geometry Dash 2.2091, Geode 6.1.0 or newer, and the **Argon** and **Node IDs** mods from the Geode index.
 
-Download `aimas.gdauto-bruteforce.geode` from the [latest release](https://github.com/powplusplus/GDAuto-releases/releases/latest) and put it in the `geode/mods` folder of the game, or install it from the Geode index once it is listed.
+Download `pow.gdauto-bruteforce.geode` from the [latest release](https://github.com/powplusplus/GDAuto-releases/releases/latest) and put it in the `geode/mods` folder of the game. If you have v1.0.x, delete `aimas.gdauto-bruteforce.geode` from that folder: the mod has a new ID.
 
 ## Issues
 
